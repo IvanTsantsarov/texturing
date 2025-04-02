@@ -48,3 +48,9 @@ Thumbs.db
 *.mov
 *.wmv
 
+#Qt related
+*.user
+build/
+
+#Others
+~*
