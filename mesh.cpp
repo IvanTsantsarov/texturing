@@ -1,5 +1,6 @@
 #include "mesh.h"
 #include "surface.h"
+#include "calc.h"
 
 Mesh::Mesh(float *floats, quint32 floatsCount, quint32 *indices, quint32 indicesCount, float* texCoords)
 {
@@ -21,42 +22,56 @@ Mesh::Mesh(float *floats, quint32 floatsCount, quint32 *indices, quint32 indices
 
     int facesCount = indicesCount / 3;
     mF.resize(facesCount);
-    mT.resize(indicesCount * 2);
 
     int indexIndices = 0;
     int tcIndices = 0;
     for( int fi = 0; fi < facesCount; fi ++) {
         Face f;
-        QPointF tc;
 
-        f.a = indices[indexIndices];
-        tc.setX( texCoords[tcIndices++] );
-        tc.setY( texCoords[tcIndices++] );
-        mT[indexIndices ++] = tc;
+        f.a = indices[indexIndices ++];
+        f.ta.setX( texCoords[tcIndices++] );
+        f.ta.setY( texCoords[tcIndices++] );
 
-        f.b = indices[indexIndices];
-        tc.setX( texCoords[tcIndices++] );
-        tc.setY( texCoords[tcIndices++] );
-        mT[indexIndices ++] = tc;
+        f.b = indices[indexIndices ++];
+        f.tb.setX( texCoords[tcIndices++] );
+        f.tb.setY( texCoords[tcIndices++] );
 
-        f.c = indices[indexIndices];
-        tc.setX( texCoords[tcIndices++] );
-        tc.setY( texCoords[tcIndices++] );
-        mT[indexIndices ++] = tc;
+        f.c = indices[indexIndices ++];
+        f.tc.setX( texCoords[tcIndices++] );
+        f.tc.setY( texCoords[tcIndices++] );
 
         mF[fi] = f;
     }
+
+    setTextureD("://res/texd1.png");
 }
 
-void Mesh::render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatrix4x4& unproj, const QVector3D& view, RenderMode mode )
+bool Mesh::setTextureD(const QString &path)
 {
+    mTexD = QImage(path);
+    return mTexD.isNull();
+}
+
+void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMatrix4x4& mvp_inv, const QVector3D& view, RenderMode mode )
+{
+    float minz = 10000.0f;
+    float maxz = -10000.0f;
+
     // Transform vertices
     for( uint vi = 0; vi < mV.size(); vi ++) {
         Vertex& v = mVt[vi];
-        v.s = t.map( mV[vi] );
-        v.m = model.map( mV[vi] );
+        v.s = mvp.map( mV[vi] );
+        v.m = mview.map( mV[vi] );
         v.z_rec = 1.0f / v.m.z();
+
+        if( v.m.z() < minz) {
+            minz = v.m.z();
+        }else
+        if( v.m.z() > maxz) {
+            maxz = v.m.z();
+        }
     }
+
 
     for( uint fi = 0; fi < mF.size(); fi ++) {
         Face & f = mF[fi];
@@ -76,9 +91,9 @@ void Mesh::render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatr
         QPointF p2 = mVt[f.b].s.toPointF();
         QPointF p3 = mVt[f.c].s.toPointF();
 
-        QPointF t1 = mT[f.a];
-        QPointF t2 = mT[f.b];
-        QPointF t3 = mT[f.c];
+        QPointF t1 = f.ta;
+        QPointF t2 = f.tb;
+        QPointF t3 = f.tc;
 
         Surface::Polygon poly;
         if( mode > RenderMode::Wired ) {
@@ -119,12 +134,22 @@ void Mesh::render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatr
                             {
                                 float l1_z, l2_z, l3_z;
                                 float z = f.calcPerPixel(x, y, mVt[f.a], mVt[f.b], mVt[f.c], l1_z, l2_z, l3_z);
+
+                                float shade = Calc::normalize(z, minz, maxz);
+
                                 if( mode == RenderMode::Smooth ) {
-                                    r = g = b = 150 * fabs(z);
+                                    r = g = b = shade * 200;
                                 }else {
-                                    float tx = f.interpolate(mT[f.a].x(), mT[f.b].x(), mT[f.c].x(), l1_z, l2_z, l3_z, z);
-                                    float ty = f.interpolate(mT[f.a].y(), mT[f.b].y(), mT[f.c].y(), l1_z, l2_z, l3_z, z);
-                                    r = g = b = tx * ty; // TODO: show a texture here
+                                    float tx = f.interpolate(t1.x(), t2.x(), t3.x(), l1_z, l2_z, l3_z, z);
+                                    float ty = f.interpolate(t1.y(), t2.y(), t3.y(), l1_z, l2_z, l3_z, z);
+                                    tx *= mTexD.width();
+                                    ty *= mTexD.height();
+                                    tx = Calc::clamp( tx, 0, mTexD.width()-1);
+                                    ty = Calc::clamp( ty, 0, mTexD.height()-1);
+                                    QRgb rgb = mTexD.pixel(tx, ty);
+                                    r = qRed(rgb) * shade;
+                                    g = qGreen(rgb) * shade;
+                                    b = qBlue(rgb) * shade;
                                 }
                             }
                         }

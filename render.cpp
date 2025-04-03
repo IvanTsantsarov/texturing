@@ -32,22 +32,16 @@ Render::Render(quint32 resx, quint32 resy, Pixel clearColor ) :
     };
 
     float ta[] = {
-        0, 0,  1, 0,  1, 1,
-        0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,
-        0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,
-        0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,
-        0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,
-        0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,
-        0, 0,  1, 1,  0, 1
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1
     };
 
     mMesh = new Mesh( va, sizeof(va) / sizeof(float), ia, sizeof(ia) / sizeof(quint32), ta );
-    //mMesh = new Mesh( va, 9, ia, 3, ta ); // test only one triangle
+    // mMesh = new Mesh( va, 9, ia, 3, ta ); // test only one triangle
     // mMesh = new Mesh( va, 18, ia, 6, ta ); // test two triangles
 
     mCounter = ANGLE_CHANGE_TICK;
@@ -72,7 +66,7 @@ QImage* Render::update()
     QVector3D vz(0.0, 0.0, 1.0);
 
     model.setToIdentity();
-    //model.translate( 2, 0);
+    // model.translate( 0, 0, 1);
     model.rotate(mAngleX, vx);
     model.rotate(mAngleY, vy);
     model.rotate(mAngleZ, vz);
@@ -91,11 +85,11 @@ QImage* Render::update()
     proj.viewport(imageRect);
     proj.perspective(45, static_cast<float>(imageRect.width())/static_cast<float>(imageRect.height()), 0.1, 100);
 
-    QMatrix4x4 pview = proj * view;
-    QMatrix4x4 t = pview * model;
-    QMatrix4x4 tinv = pview.inverted();
+    QMatrix4x4 mview = view * model;
+    QMatrix4x4 mvp = proj * mview;
+    QMatrix4x4 mvp_inv = mvp.inverted();
 
-    mMesh->render(this, t, model, tinv, target-pos, mRenderMode);
+    mMesh->render(this, mvp, mview, mvp_inv, target-pos, mRenderMode);
 
     void* dst = mBufferImage->bits();
     void* src = buffer();

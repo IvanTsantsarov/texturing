@@ -12,7 +12,7 @@ class Render : public Surface
 private:
     Surface::Pixel mClearColor;
 
-    Mesh::RenderMode mRenderMode = Mesh::RenderMode::Smooth;
+    Mesh::RenderMode mRenderMode = Mesh::RenderMode::Textured;
     Mesh* mMesh = NULL;
     QImage* mBufferImage = NULL;
 

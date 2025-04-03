@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>res/texd1.png</file>
+    </qresource>
+</RCC>

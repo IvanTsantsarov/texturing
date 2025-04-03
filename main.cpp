@@ -14,6 +14,8 @@ int main(int argc, char *argv[])
     {
         a.processEvents();
         w.updateClock();
+#ifdef QT_DEBUG
         QThread::msleep(10);
+#endif
     }
 }

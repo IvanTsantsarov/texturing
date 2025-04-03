@@ -7,8 +7,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#define RES_X 512
-#define RES_Y 512
+#define RES_X 2048
+#define RES_Y 2048
 
 MainWindow::MainWindow(QWidget *parent):
     QMainWindow(parent),
