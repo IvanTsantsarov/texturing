@@ -1,0 +1,4 @@
+// clear buffers
+for( quint32 y = 0; y < mResY; y ++) {
+    mContourLeft[y] = mContourRight[y] = -1;
+}

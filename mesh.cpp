@@ -49,14 +49,13 @@ Mesh::Mesh(float *floats, quint32 floatsCount, quint32 *indices, quint32 indices
     }
 }
 
-void Mesh::render(Surface* s, QMatrix4x4 t, QMatrix4x4 model, QMatrix4x4 unproj, const QVector3D& view)
+void Mesh::render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatrix4x4& unproj, const QVector3D& view, RenderMode mode )
 {
     // Transform vertices
     for( uint vi = 0; vi < mV.size(); vi ++) {
         mVs[vi] = t.map( mV[vi] );
         mVt[vi] = model.map( mV[vi] );
     }
-
 
     for( uint fi = 0; fi < mF.size(); fi ++) {
         const Face & f = mF[fi];
@@ -77,22 +76,42 @@ void Mesh::render(Surface* s, QMatrix4x4 t, QMatrix4x4 model, QMatrix4x4 unproj,
         QPointF t2 = mT[f.b];
         QPointF t3 = mT[f.c];
 
-        Surface::Polygon poly = s->rasterPolygon(p1.x(), p1.y(), p2.x(), p2.y(), p3.x(), p3.y() );
-
-        for( int y = poly.ystart; y < poly.yend; y ++) {
-            for( int x = poly.leftContour[y]; x < poly.rightContour[y]; x ++) {
-                // int c = fi / 2 * 20 * cosAlpha;
-                int c = 150 * cosAlpha;
-                s->setPixel(x, y, Surface::Pixel(c, c, c, 255));
-            }
+        Surface::Polygon poly;
+        if( mode > RenderMode::Wired ) {
+            poly = s->rasterPolygon(p1.x(), p1.y(), p2.x(), p2.y(), p3.x(), p3.y() );
         }
 
-/*
-        Surface::Pixel p(200 * cosAlpha, 0, 0);
-        s->drawLine(p1.x(), p1.y(), p2.x(), p2.y(), p);
-        s->drawLine(p2.x(), p2.y(), p3.x(), p3.y(), p);
-        s->drawLine(p3.x(), p3.y(), p1.x(), p1.y(), p);
-*/
+        switch( mode ) {
+            case RenderMode::Dots:
+                break;
+
+            case RenderMode::Wired:
+            {
+                Surface::Pixel p(255, 255, 255);
+                s->drawLine(p1.x(), p1.y(), p2.x(), p2.y(), p);
+                s->drawLine(p2.x(), p2.y(), p3.x(), p3.y(), p);
+                s->drawLine(p3.x(), p3.y(), p1.x(), p1.y(), p);
+                break;
+            }
+            case RenderMode::Flat:
+
+                // if polygon is out of the screen
+                if( !poly.isValid() ) {
+                    break;
+                }
+
+                for( quint32 y = poly.ystart; y < poly.yend; y ++) {
+                    for( quint32 x = poly.leftContour[y]; x < poly.rightContour[y]; x ++) {
+                        // int c = fi / 2 * 20 * cosAlpha;
+                        int c = 150 * cosAlpha;
+                        s->setPixelFast(x, y, Surface::Pixel(c, c, c, 255));
+                    }
+                }
+            break;
+            default:
+                printf("Render mode not available!\n");
+                break;
+        }
     }
 }
 

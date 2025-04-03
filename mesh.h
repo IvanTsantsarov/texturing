@@ -14,6 +14,15 @@ class Mesh
 {
 public:
 
+    typedef enum RenderMode_enum {
+        Dots = 0,
+        Wired = 1,
+        Flat = 2,
+        Smooth = 3,
+        Textured = 4,
+        TexturedSmooth = 5
+    } RenderMode;
+
     typedef struct Face_struct {
         int a, b, c;
     } Face;
@@ -27,7 +36,8 @@ private:
 public:
 
     Mesh( float *floats, quint32 floatsCount, quint32 *indices, quint32 indicesCount, float* texCoords );
-    void render(Surface* s, QMatrix4x4 t , QMatrix4x4 model, QMatrix4x4 unproj, const QVector3D &view);
+    void render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatrix4x4& unproj,
+                const QVector3D& view, RenderMode mode = Flat );
 };
 
 #endif // MESH_H

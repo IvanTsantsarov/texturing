@@ -3,8 +3,7 @@
 
 #include <QMainWindow>
 
-class Mesh;
-class Surface;
+class Render;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -13,33 +12,26 @@ class MainWindow;
 QT_END_NAMESPACE
 
 class QImage;
+class Render;
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
+    bool mIsExit = false;
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
-    QImage* mBufferImage = NULL;
-
     void updateClock();
+    bool isExit(){ return mIsExit; }
 
 private:
-    Mesh* mMesh = NULL;
-    Surface* mSurface = NULL;
-    float mAngleX = 0.0, mStepX = 0.0;
-    float mAngleY = 0.0, mStepY = 0.0;
-    float mAngleZ = 0.0, mStepZ = 0.0;
-    int mCounter = 0;
-
-
-    static float rnd(float minv = 0.0f, float maxv = 1.0f);
     void paintEvent(QPaintEvent*);
     void keyPressEvent(QKeyEvent *event);
+    void closeEvent(QCloseEvent *event);
 
-    bool mIsPaused = false;
+    Render* mRender = NULL;
 
 private:
     Ui::MainWindow *ui;

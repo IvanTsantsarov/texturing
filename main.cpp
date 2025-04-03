@@ -10,11 +10,10 @@ int main(int argc, char *argv[])
     w.show();
     // return a.exec();
 
-    while(!a.closingDown() )
+    while(!a.closingDown() && !w.isExit())
     {
         a.processEvents();
         w.updateClock();
         QThread::msleep(10);
     }
-
 }
