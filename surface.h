@@ -5,7 +5,7 @@
 
 class Surface
 {
-    qint32 mResX, mResY, mResX_1, mResY_1, mSize;
+    quint32 mResX, mResY, mSize;
 
     quint32* mBuffer;
     quint32* mBufferLine;
@@ -14,11 +14,11 @@ class Surface
     int plotLineV(int x0, int y0, int x1, int y1, quint32* dst);
     int plotLine(int x0, int y0, int x1, int y1, quint32 *dst);
 
-    qint32* mContourLeft;
-    qint32* mContourRight;
-    void plotContourH(int x0, int y0, int x1, int y1, qint32 *dst , int &miny, int &maxy);
-    void plotContourV(int x0, int y0, int x1, int y1, qint32 *dst, int &miny, int &maxy );
-    void plotContour(int x0, int y0, int x1, int y1, qint32 *dst, int &miny, int &maxy );
+    quint32* mContourLeft;
+    quint32* mContourRight;
+    void plotContourH(int x0, int y0, int x1, int y1, quint32 *dst );
+    void plotContourV(int x0, int y0, int x1, int y1, quint32 *dst );
+    void plotContour(int x0, int y0, int x1, int y1, quint32 *dst );
 public:
     typedef struct Pixel_struct {
         quint8 mR, mG, mB, mA;
@@ -36,14 +36,14 @@ public:
 
 
     typedef struct Polygon_struct {
-        qint32 ystart = 0, yend = 0;
-        qint32 *leftContour = NULL, *rightContour = NULL;
+        quint32 ystart = 0, yend = 0;
+        quint32 *leftContour = NULL, *rightContour = NULL;
         inline bool isValid(){ return leftContour != NULL; }
     }Polygon;
 
 
 public:
-    Surface(quint32 resx, quint32 resy , Pixel clearColor = Pixel(0, 0, 0, 255));
+    Surface(quint32 resX, quint32 resY, Pixel clearColor = Pixel(0, 0, 0, 255) );
     ~Surface();
 
     inline void fill(Pixel p) {
@@ -80,6 +80,12 @@ public:
 #ifdef QT_DEBUG
         Q_ASSERT(x >= 0 && x <= (int)mResX);
         Q_ASSERT(y >= 0 && y <= (int)mResY);
+
+//        if( x < 0 || x > (int)mResX  ) return;
+//        if( y < 0 || y > (int)mResY  ) return;
+
+#else
+
 #endif
         mBuffer[y * mResX + x] = pixel;
     }

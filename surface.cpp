@@ -1,18 +1,13 @@
 #include "surface.h"
 
-#define SURFACE_CHECK_COORDS(__x__, __y__ ) (static_cast<quint32>(__x__) < static_cast<quint32>(mResX) && static_cast<quint32>(__y__) < static_cast<quint32>(mResY) )
-#define SURFACE_FIX_X(__x__) (__x__ < 0 ? 0 : (__x__ >= static_cast<int>(mResX) ? mResX_1 : __x__))
-#define SURFACE_CHECK_Y(__y__) (static_cast<quint32>(__y__) < mResY)
-
-
-Surface::Surface(quint32 resx, quint32 resy, Pixel clearColor ) :
-    mResX(resx), mResY(resy), mResX_1(resx-1), mResY_1(resy-1), mSize(resx * resy)
+Surface::Surface(quint32 resX, quint32 resY, Pixel clearColor ) :
+    mResX(resX), mResY(resY), mSize(resX * resY)
 {
     mBuffer = new quint32[mSize];
-    mMaxLineLen = 2 * ( resx + resy );
+    mMaxLineLen = 2 * ( resX + resY );
     mBufferLine = new quint32[mMaxLineLen];
-    mContourLeft = new qint32[resx];
-    mContourRight = new qint32[resy];
+    mContourLeft = new quint32[resY];
+    mContourRight = new quint32[resY];
     fill(clearColor);
 }
 
@@ -53,11 +48,8 @@ int Surface::plotLineH(int x0, int y0, int x1, int y1, quint32 *dst)
     int addp = p - dx;
 
     for( int x = x0; x <= x1; x++ ) {
-        // Clipping
-        if( SURFACE_CHECK_COORDS(x, y) ) {
-            *dst++ = x;
-            *dst++ = y;
-        }
+        *dst++ = x;
+        *dst++ = y;
 
         if( p >= 0) {
             y += dir;
@@ -88,11 +80,8 @@ int Surface::plotLineV(int x0, int y0, int x1, int y1, quint32 *dst)
     int addp = p - dy;
 
     for( int y = y0; y <= y1; y++ ) {
-        // Clipping
-        if( SURFACE_CHECK_COORDS(x, y) ) {
-            *dst++ = x;
-            *dst++ = y;
-        }
+        *dst++ = x;
+        *dst++ = y;
 
         if( p >= 0) {
             x += dir;
@@ -125,7 +114,7 @@ void Surface::drawLine(int x0, int y0, int x1, int y1, Pixel p)
     for( int i = 0; i < len; i ++) {
         quint32 x = * ptr ++;
         quint32 y = * ptr ++;
-        setPixelFast(x, y, (quint32) p);
+        setPixel(x, y, (quint32) p);
     }
 }
 ////////////////////////////////////////////////////////////////////////
@@ -139,9 +128,8 @@ void Surface::drawLine(int x0, int y0, int x1, int y1, Pixel p)
 /// \param dst
 /// \return
 ///
-#define SURFACE_STORE_MINMAXY(__y__) if( __y__ < miny) miny = __y__; else if ( __y__ > maxy) maxy = __y__;
 
-void Surface::plotContourH(int x0, int y0, int x1, int y1, qint32 *dst, int &miny, int &maxy )
+void Surface::plotContourH(int x0, int y0, int x1, int y1, quint32 *dst )
 {
     if( x0 > x1 ) {
         int swap;
@@ -158,29 +146,20 @@ void Surface::plotContourH(int x0, int y0, int x1, int y1, qint32 *dst, int &min
     int p = dy2 - dx;
     int addp = p - dx;
 
-    // Clipping
-    if( SURFACE_CHECK_COORDS(x0, y0) ) {
-        dst[y0] = x0;
-        SURFACE_STORE_MINMAXY(y);
-    }
+    dst[y0] = x0;
 
     for( int x = x0; x <= x1; x++ ) {
         if( p >= 0) {
             y += dir;
             p += addp;
-            // Clipping
-            if( SURFACE_CHECK_COORDS(x, y) ) {
-                dst[y] = x;
-                SURFACE_STORE_MINMAXY(y);
-            }
-
+            dst[y] = x;
         }else {
             p += dy2;
         }
     }
 }
 
-void Surface::plotContourV(int x0, int y0, int x1, int y1, qint32 *dst, int& miny, int& maxy)
+void Surface::plotContourV(int x0, int y0, int x1, int y1, quint32 *dst )
 {
     if( y0 > y1 ) {
         int swap;
@@ -198,13 +177,7 @@ void Surface::plotContourV(int x0, int y0, int x1, int y1, qint32 *dst, int& min
     int addp = p - dy;
 
     for( int y = y0; y <= y1; y++ ) {
-
-        // Clipping
-        if( SURFACE_CHECK_COORDS(x, y) ) {
-            dst[y] = x;
-            SURFACE_STORE_MINMAXY(y);
-        }
-
+        dst[y] = x;
         if( p >= 0) {
             x += dir;
             p += addp;
@@ -214,7 +187,8 @@ void Surface::plotContourV(int x0, int y0, int x1, int y1, qint32 *dst, int& min
     }
 }
 
-void Surface::plotContour(int x0, int y0, int x1, int y1, qint32 *dst, int &miny, int &maxy)
+
+void Surface::plotContour(int x0, int y0, int x1, int y1, quint32 *dst)
 {
     int dx = x1 - x0;
     int dy = y1 - y0;
@@ -222,28 +196,13 @@ void Surface::plotContour(int x0, int y0, int x1, int y1, qint32 *dst, int &miny
     int pdx = dx > 0 ? dx : -dx;
     int pdy = dy > 0 ? dy : -dy;
 
-    pdx > pdy ? plotContourH( x0, y0, x1, y1, dst, miny, maxy) : plotContourV( x0, y0, x1, y1, dst, miny, maxy );
+    pdx > pdy ? plotContourH( x0, y0, x1, y1, dst) : plotContourV( x0, y0, x1, y1, dst);
 }
 
 Surface::Polygon Surface::rasterPolygon(int x0, int y0, int x1, int y1, int x2, int y2)
 {
-    // Check all coordinates of the polygon
-    if( !SURFACE_CHECK_COORDS(x0, y0) && !SURFACE_CHECK_COORDS(x1, y1) && !SURFACE_CHECK_COORDS(x2, y2)) {
-        return Surface::Polygon();
-    }
-
     int rx[3] = { x0, x1, x2 };
     int ry[3] = { y0, y1, y2 };
-
-    int minyL, minyR, maxyL, maxyR;
-    minyR = minyL = mResX;
-    maxyR = maxyL = 0;
-
-    // clear buffers
-    for( qint32 y = 0; y < mResY; y ++) {
-        mContourLeft[y] = 0;
-        mContourRight[y] = mResY_1;
-    }
 
     // sort by Y
     bool isSwap;
@@ -261,7 +220,7 @@ Surface::Polygon Surface::rasterPolygon(int x0, int y0, int x1, int y1, int x2, 
 
     Polygon p;
 
-     if( ry[0] == ry[1] ) {
+    if( ry[0] == ry[1] ) {
 
         ///
         /// 0--?--1 (who's left?)
@@ -270,13 +229,8 @@ Surface::Polygon Surface::rasterPolygon(int x0, int y0, int x1, int y1, int x2, 
         ///    2
 
         bool isLeft0 = rx[0] < rx[1];
-        if( isLeft0 ) {
-            plotContour(rx[0], ry[0], rx[2], ry[2], mContourLeft, minyL, maxyL );
-            plotContour(rx[1], ry[1], rx[2], ry[2], mContourRight, minyR, maxyR );
-        }else {
-            plotContour(rx[0], ry[0], rx[2], ry[2], mContourRight, minyR, maxyR );
-            plotContour(rx[1], ry[1], rx[2], ry[2], mContourLeft, minyL, maxyL );
-        }
+        plotContour(rx[0], ry[0], rx[2], ry[2], isLeft0 ? mContourLeft : mContourRight );
+        plotContour(rx[1], ry[1], rx[2], ry[2], isLeft0 ? mContourRight : mContourLeft );
     }else
     if( ry[1] == ry[2] ) {
 
@@ -287,13 +241,8 @@ Surface::Polygon Surface::rasterPolygon(int x0, int y0, int x1, int y1, int x2, 
         /// 1--?--2 (who's left?)
 
         bool isLeft1 = rx[1] < rx[2];
-        if( isLeft1 ) {
-            plotContour(rx[0], ry[0], rx[1], ry[1], mContourLeft, minyL, maxyL );
-            plotContour(rx[0], ry[0], rx[2], ry[2], mContourRight, minyR, maxyR );
-        }else {
-            plotContour(rx[0], ry[0], rx[1], ry[1], mContourRight, minyR, maxyR );
-            plotContour(rx[0], ry[0], rx[2], ry[2], mContourLeft, minyL, maxyL );
-        }
+        plotContour(rx[0], ry[0], rx[1], ry[1], isLeft1 ? mContourLeft : mContourRight );
+        plotContour(rx[0], ry[0], rx[2], ry[2], isLeft1 ? mContourRight : mContourLeft );
     }else {
         ///     0
         ///    /|
@@ -306,43 +255,13 @@ Surface::Polygon Surface::rasterPolygon(int x0, int y0, int x1, int y1, int x2, 
 
         int x = rx[2] + (ry[1]- ry[2]) * (rx[0] - rx[2]) / (ry[0] - ry[2]);
         bool isLeft1 = rx[1] < x;
-        if( isLeft1 ) {
-            plotContour(rx[0], ry[0], rx[1], ry[1], mContourLeft, minyL, maxyL );
-            plotContour(rx[1], ry[1], rx[2], ry[2], mContourLeft, minyL, maxyL );
-            plotContour(rx[0], ry[0], rx[2], ry[2], mContourRight, minyR, maxyR );
-        }else {
-            plotContour(rx[0], ry[0], rx[1], ry[1], mContourRight, minyR, maxyR );
-            plotContour(rx[1], ry[1], rx[2], ry[2], mContourRight, minyR, maxyR );
-            plotContour(rx[0], ry[0], rx[2], ry[2], mContourLeft, minyL, maxyL );
-        }
+        plotContour(rx[0], ry[0], rx[1], ry[1], isLeft1 ? mContourLeft : mContourRight );
+        plotContour(rx[1], ry[1], rx[2], ry[2], isLeft1 ? mContourLeft : mContourRight );
+        plotContour(rx[0], ry[0], rx[2], ry[2], isLeft1 ? mContourRight : mContourLeft );
     }
 
-    if( minyL < 0) minyL = minyR;
-    else
-    if( minyR < -1) minyR = minyL;
-
-    if( maxyL >= mResX ) maxyL = maxyR;
-    else
-    if( maxyR >= mResX) maxyR = maxyL;
-
-    qint32 miny = minyL < minyR ? minyL: minyR;
-    qint32 maxy = maxyL > maxyR ? maxyL : maxyR;
-
-    // trim buffers
-    for( qint32 y = miny; y <= maxy; y ++) {
-        if( mContourLeft[y] < 0 )
-            mContourLeft[y] = 0;
-
-        if( mContourRight[y] < 0 ) {
-            mContourRight[y] = mContourLeft[y];
-        }else
-        if( mContourRight[y] >= mResX ){
-            mContourRight[y] = mResX_1;
-        }
-    }
-
-    p.ystart = miny;
-    p.yend = maxy;
+    p.ystart = ry[0];
+    p.yend = ry[2];
     p.leftContour = mContourLeft;
     p.rightContour = mContourRight;
 

@@ -23,13 +23,55 @@ public:
         TexturedSmooth = 5
     } RenderMode;
 
+    typedef struct Vertex_struct {
+        QVector3D m, s;
+        float z_rec;
+    } Vertex;
+
     typedef struct Face_struct {
         int a, b, c;
+        float lambda_div;
+        void updateLambdaDiv(const QVector3D& v1, const QVector3D& v2, const QVector3D& v3) {
+            lambda_div = 1.0f / ( (v2.y() - v3.y()) * (v1.x()-v3.x()) + (v3.x() - v2.x())*(v1.y() - v3.y()) );
+        }
+
+        // Needed for per pixel approximation (next method).Gets screen coordinates of the pixel.
+        // Returns Z of the screen pixel
+        // and lambda parameters from barycentric coords
+        inline
+        float calcPerPixel( float xs, float ys,
+                   const Vertex& v1, const Vertex& v2, const Vertex& v3,
+                   float& l1_z, float& l2_z, float &l3_z ) {
+            float x = (xs - v3.s.x());
+            float y = (ys - v3.s.y());
+            float l1 = ( (v2.s.y() - v3.s.y())*x + (v3.s.x() - v2.s.x())*y ) * lambda_div;
+            float l2 = ( (v3.s.y() - v1.s.y())*x + (v1.s.x() - v3.s.x())*y ) * lambda_div;
+            float l3 = 1 - l1 - l2;
+            l1_z = l1 * v1.z_rec;
+            l2_z = l2 * v2.z_rec;
+            l3_z = l3 * v3.z_rec;
+            return 1.0f / ( l1_z + l2_z + l3_z );
+        }
+
+        // Calculate interpalation of pixel parameter by vertex face values of this parameter
+        // and Z value of the pixel. l2_z etc comes from calcPerPixel
+        inline
+        float interpolate( float p1, float p2, float p3, float l1_z, float l2_z, float l3_z, float z ) {
+            return z * ( l1_z * p1 + l2_z * p2 + l3_z * p3 );
+        }
     } Face;
+
+    typedef struct V2I_struct {
+        int x, y, z;
+        V2I_struct(QVector3D& v) { x = v.x(); y = v.y(); z = v.z();  }
+    }V3I;
+
+
 
 private:
     vector<quint32> mI;
-    vector<QVector3D> mV, mVt, mVs;
+    vector<QVector3D> mV;
+    vector<Vertex> mVt;
     vector<QPointF> mT;
     vector<Face> mF;
 

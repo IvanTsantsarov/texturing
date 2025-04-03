@@ -9,7 +9,6 @@ Mesh::Mesh(float *floats, quint32 floatsCount, quint32 *indices, quint32 indices
     int vertCount = floatsCount / 3;
     mV.resize(vertCount);
     mVt.resize(vertCount);
-    mVs.resize(vertCount);
 
     int indexFloat = 0;
     for( int i = 0; i < vertCount; i ++) {
@@ -53,24 +52,29 @@ void Mesh::render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatr
 {
     // Transform vertices
     for( uint vi = 0; vi < mV.size(); vi ++) {
-        mVs[vi] = t.map( mV[vi] );
-        mVt[vi] = model.map( mV[vi] );
+        Vertex& v = mVt[vi];
+        v.s = t.map( mV[vi] );
+        v.m = model.map( mV[vi] );
+        v.z_rec = 1.0f / v.m.z();
     }
 
     for( uint fi = 0; fi < mF.size(); fi ++) {
-        const Face & f = mF[fi];
+        Face & f = mF[fi];
 
         // Back face culling
-        if( QVector3D::dotProduct( QVector3D::crossProduct(mVs[f.b] - mVs[f.a], mVs[f.c] - mVs[f.a]), view ) < 0.0 ) {
+        if( QVector3D::dotProduct( QVector3D::crossProduct(mVt[f.b].s - mVt[f.a].s, mVt[f.c].s - mVt[f.a].s), view ) < 0.0 ) {
             continue;
         }
 
-        QVector3D normal = QVector3D::crossProduct(mVt[f.b] - mVt[f.a], mVt[f.c] - mVt[f.a]);
+        // Update lambda divisor for per pixel calculations
+        f.updateLambdaDiv( mVt[f.a].s, mVt[f.b].s, mVt[f.c].s );
+
+        QVector3D normal = QVector3D::crossProduct(mVt[f.b].m - mVt[f.a].m, mVt[f.c].m - mVt[f.a].m);
         float cosAlpha = QVector3D::dotProduct( normal.normalized(), QVector3D(0, 0, 1) );
 
-        QPointF p1 = mVs[f.a].toPointF();
-        QPointF p2 = mVs[f.b].toPointF();
-        QPointF p3 = mVs[f.c].toPointF();
+        QPointF p1 = mVt[f.a].s.toPointF();
+        QPointF p2 = mVt[f.b].s.toPointF();
+        QPointF p3 = mVt[f.c].s.toPointF();
 
         QPointF t1 = mT[f.a];
         QPointF t2 = mT[f.b];
@@ -94,6 +98,9 @@ void Mesh::render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatr
                 break;
             }
             case RenderMode::Flat:
+            case RenderMode::Smooth:
+            case RenderMode::Textured:
+            // case RenderMode::TexturedSmooth:
 
                 // if polygon is out of the screen
                 if( !poly.isValid() ) {
@@ -102,9 +109,26 @@ void Mesh::render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatr
 
                 for( quint32 y = poly.ystart; y < poly.yend; y ++) {
                     for( quint32 x = poly.leftContour[y]; x < poly.rightContour[y]; x ++) {
-                        // int c = fi / 2 * 20 * cosAlpha;
-                        int c = 150 * cosAlpha;
-                        s->setPixelFast(x, y, Surface::Pixel(c, c, c, 255));
+
+                        int r, g, b;
+
+                        switch(mode) {
+                            case RenderMode::Flat: r = g = b = 150 * cosAlpha; break;
+                            case RenderMode::Smooth:
+                            case RenderMode::Textured:
+                            {
+                                float l1_z, l2_z, l3_z;
+                                float z = f.calcPerPixel(x, y, mVt[f.a], mVt[f.b], mVt[f.c], l1_z, l2_z, l3_z);
+                                if( mode == RenderMode::Smooth ) {
+                                    r = g = b = 150 * fabs(z);
+                                }else {
+                                    float tx = f.interpolate(mT[f.a].x(), mT[f.b].x(), mT[f.c].x(), l1_z, l2_z, l3_z, z);
+                                    float ty = f.interpolate(mT[f.a].y(), mT[f.b].y(), mT[f.c].y(), l1_z, l2_z, l3_z, z);
+                                    r = g = b = tx * ty; // TODO: show a texture here
+                                }
+                            }
+                        }
+                        s->setPixelFast(x, y, Surface::Pixel(r, g, b, 255));
                     }
                 }
             break;
