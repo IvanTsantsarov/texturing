@@ -24,6 +24,7 @@ private:
     quint32 mResX, mResY, mSize;
 
     quint32* mBuffer;
+
     quint32* mBufferLine;
     quint32 mMaxLineLen;
     int plotLineH(int x0, int y0, int x1, int y1, quint32* dst);

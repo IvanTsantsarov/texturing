@@ -1,5 +1,5 @@
 #include "mesh.h"
-#include "surface.h"
+#include "render.h"
 #include "calc.h"
 
 Mesh::Mesh(float *floats, quint32 floatsCount, quint32 *indices, quint32 indicesCount, float* texCoords)
@@ -52,7 +52,8 @@ bool Mesh::setTextureD(const QString &path)
     return mTexD.isNull();
 }
 
-void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMatrix4x4& mvp_inv, const QVector3D& view, RenderMode mode )
+void Mesh::render(Render* rs, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMatrix4x4& mvp_inv,
+                  const QVector3D& view, RenderMode mode )
 {
     float minz = 10000.0f;
     float maxz = -10000.0f;
@@ -77,8 +78,9 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
         Face & f = mF[fi];
 
         // Back face culling
-        if( QVector3D::dotProduct( QVector3D::crossProduct(mVt[f.b].s - mVt[f.a].s, mVt[f.c].s - mVt[f.a].s), view ) < 0.0 ) {
-            continue;
+        if( rs->isBackfaceCull() ) {
+            if( QVector3D::dotProduct( QVector3D::crossProduct(mVt[f.b].s - mVt[f.a].s, mVt[f.c].s - mVt[f.a].s), view ) < 0.0 )
+                continue;
         }
 
         // Update lambda divisor for per pixel calculations
@@ -97,7 +99,7 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
 
         Surface::Polygon poly;
         if( mode > RenderMode::Wired ) {
-            poly = s->rasterPolygon(p1.x(), p1.y(), p2.x(), p2.y(), p3.x(), p3.y() );
+            poly = rs->rasterPolygon(p1.x(), p1.y(), p2.x(), p2.y(), p3.x(), p3.y() );
         }
 
         switch( mode ) {
@@ -105,9 +107,9 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
             {
                 Surface::Pixel p(255, 255, 255);
                 int radius = 3;
-                s->drawCirle(p1.x(), p1.y(), radius, p);
-                s->drawCirle(p2.x(), p2.y(), radius, p);
-                s->drawCirle(p3.x(), p3.y(), radius, p);
+                rs->drawCirle(p1.x(), p1.y(), radius, p);
+                rs->drawCirle(p2.x(), p2.y(), radius, p);
+                rs->drawCirle(p3.x(), p3.y(), radius, p);
             }
             break;
 
@@ -115,9 +117,9 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
             case RenderMode::Wired:
             {
                 Surface::Pixel p(255, 255, 255);
-                s->drawLine(p1.x(), p1.y(), p2.x(), p2.y(), p);
-                s->drawLine(p2.x(), p2.y(), p3.x(), p3.y(), p);
-                s->drawLine(p3.x(), p3.y(), p1.x(), p1.y(), p);
+                rs->drawLine(p1.x(), p1.y(), p2.x(), p2.y(), p);
+                rs->drawLine(p2.x(), p2.y(), p3.x(), p3.y(), p);
+                rs->drawLine(p3.x(), p3.y(), p1.x(), p1.y(), p);
                 break;
             }
             case RenderMode::Flat:
@@ -146,6 +148,11 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
                                 float l1_z, l2_z, l3_z;
                                 float z = f.calcPerPixel(x, y, mVt[f.a], mVt[f.b], mVt[f.c], l1_z, l2_z, l3_z);
 
+                                // perform depth buffer check
+                                if( !rs->checkZ(x, y, z)) {
+                                    continue;
+                                }
+
                                 float shade = Calc::clamp( Calc::normalize(z, minz, maxz) );
 
                                 if( mode == RenderMode::Smooth ) {
@@ -171,7 +178,7 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
                                 }
                             }
                         }
-                        s->setPixelFast(x, y, Surface::Pixel(r, g, b, 255));
+                        rs->setPixelFast(x, y, Surface::Pixel(r, g, b, 255));
                     }
                 }
             break;
@@ -181,6 +188,4 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
         }
     }
 }
-
-
 

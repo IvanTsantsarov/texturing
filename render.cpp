@@ -4,55 +4,50 @@
 
 #define ANGLE_CHANGE_TICK 100
 
+void Render::deleteMesh()
+{
+    if( mMesh ){
+        delete mMesh;
+        mMesh = NULL;
+    }
+}
+
 Render::Render(quint32 resx, quint32 resy, Pixel clearColor ) :
     Surface( resx, resy, clearColor), mClearColor(clearColor)
 {
-    float s = 0.5f;
-    float va[] = {
-        -s, s, s,
-        s, s, s,
-        s, s,-s,
-        -s, s,-s,
-
-        -s,-s, s,
-        s,-s, s,
-        s,-s,-s,
-        -s,-s,-s
-    };
-
-
-
-    quint32 ia[] = {
-        0, 1, 2, 0, 2, 3, // top
-        4, 7, 6, 4, 6, 5, // bottom
-        5, 1, 0, 5, 0, 4, // front
-        6, 7, 3, 6, 3, 2, // back
-        7, 4, 0, 7, 0, 3, // left
-        6, 2, 1, 6, 1, 5 // right
-    };
-
-    float ta[] = {
-        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
-        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1
-    };
-
-    mMesh = new Mesh( va, sizeof(va) / sizeof(float), ia, sizeof(ia) / sizeof(quint32), ta );
-    // mMesh = new Mesh( va, 9, ia, 3, ta ); // test only one triangle
-    // mMesh = new Mesh( va, 18, ia, 6, ta ); // test two triangles
 
     mCounter = ANGLE_CHANGE_TICK;
 
     mBufferImage = new QImage ((uchar*)buffer(), resx, resy, QImage::Format_RGBA8888 );
+
+    mBufferZ = new float[pixelsCount()];
+
+    mMesh = Mesh::genCube();
 }
 
 Render::~Render()
 {
-    delete mMesh;
+    deleteMesh();
     delete mBufferImage;
+    delete [] mBufferZ;
+}
+
+void Render::meshCube()
+{
+    deleteMesh();
+    mMesh = Mesh::genCube();
+}
+
+void Render::meshSphere()
+{
+    deleteMesh();
+    mMesh = Mesh::genSphere();
+}
+
+void Render::meshToroid()
+{
+    deleteMesh();
+    mMesh = Mesh::genToroid();
 }
 
 QImage* Render::update()

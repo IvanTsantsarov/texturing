@@ -13,6 +13,7 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     mesh.cpp \
+    meshes.cpp \
     render.cpp \
     renderwidget.cpp \
     surface.cpp

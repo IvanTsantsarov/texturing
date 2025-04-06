@@ -44,5 +44,10 @@ private slots:
     void on_radioSmooth_toggled(bool checked);
     void on_radioTextured_toggled(bool checked);
     void on_radioTexSmooth_toggled(bool checked);
+    void on_radioMeshCube_toggled(bool checked);
+    void on_radioMeshSphere_toggled(bool checked);
+    void on_radioMeshToroid_toggled(bool checked);
+    void on_checkZ_toggled(bool checked);
+    void on_checkBackfaceCull_toggled(bool checked);
 };
 #endif // MAINWINDOW_H

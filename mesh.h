@@ -8,7 +8,7 @@
 #include <vector>
 using namespace std;
 
-class Surface;
+class Render;
 
 class Mesh
 {
@@ -90,8 +90,12 @@ public:
 
     Mesh( float *floats, quint32 floatsCount, quint32 *indices, quint32 indicesCount, float* texCoords );
     bool setTextureD(const QString& path);
-    void render(Surface* s, QMatrix4x4 t, const QMatrix4x4& model, const QMatrix4x4& unproj,
+    void render(Render* rs, QMatrix4x4 t, const QMatrix4x4& model, const QMatrix4x4& unproj,
                 const QVector3D& view, RenderMode mode = Flat );
+
+    static Mesh* genCube();
+    static Mesh *genSphere();
+    static Mesh *genToroid();
 };
 
 #endif // MESH_H

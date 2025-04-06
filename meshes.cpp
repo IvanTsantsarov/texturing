@@ -1,0 +1,55 @@
+#include "mesh.h"
+
+Mesh *Mesh::genCube()
+{
+    float s = 0.5f;
+    float va[] = {
+        -s, s, s,
+        s, s, s,
+        s, s,-s,
+        -s, s,-s,
+
+        -s,-s, s,
+        s,-s, s,
+        s,-s,-s,
+        -s,-s,-s
+    };
+
+
+
+    quint32 ia[] = {
+        0, 1, 2, 0, 2, 3, // top
+        4, 7, 6, 4, 6, 5, // bottom
+        5, 1, 0, 5, 0, 4, // front
+        6, 7, 3, 6, 3, 2, // back
+        7, 4, 0, 7, 0, 3, // left
+        6, 2, 1, 6, 1, 5 // right
+    };
+
+    float ta[] = {
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1,
+        0, 0,  1, 0,  1, 1,   0, 0,  1, 1,  0, 1
+    };
+
+    return new Mesh( va, sizeof(va) / sizeof(float), ia, sizeof(ia) / sizeof(quint32), ta );
+    // mMesh = new Mesh( va, 9, ia, 3, ta ); // test only one triangle
+    // mMesh = new Mesh( va, 18, ia, 6, ta ); // test two triangles
+}
+
+Mesh *Mesh::genSphere()
+{
+    float r = 0.5f;
+    float seg = 0.05f;
+
+}
+
+
+Mesh *Mesh::genToroid()
+{
+
+}
+

@@ -19,6 +19,8 @@ MainWindow::MainWindow(QWidget *parent):
     mRender = new Render(RES_X, RES_Y);
     ui->renderWidget->setRender(mRender);
 
+    ui->radioMeshCube->setChecked(true);
+
     //QTimer *timer = new QTimer(this);
     //connect(timer, &QTimer::timeout, this, &MainWindow::updateClock);
     //timer->start(10);
@@ -100,4 +102,34 @@ void MainWindow::on_radioTexSmooth_toggled(bool checked)
 }
 
 
+
+
+void MainWindow::on_radioMeshCube_toggled(bool checked)
+{
+    if( checked) mRender->meshCube();
+}
+
+
+void MainWindow::on_radioMeshSphere_toggled(bool checked)
+{
+    if( checked) mRender->meshSphere();
+}
+
+
+void MainWindow::on_radioMeshToroid_toggled(bool checked)
+{
+    if( checked) mRender->meshToroid();
+}
+
+
+void MainWindow::on_checkZ_toggled(bool checked)
+{
+    mRender->enableCheckZ(checked);
+}
+
+
+void MainWindow::on_checkBackfaceCull_toggled(bool checked)
+{
+    mRender->enableBackfaceCull(checked);
+}
 
