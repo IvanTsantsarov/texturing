@@ -14,6 +14,7 @@ SOURCES += \
     mainwindow.cpp \
     mesh.cpp \
     render.cpp \
+    renderwidget.cpp \
     surface.cpp
 
 HEADERS += \
@@ -21,6 +22,7 @@ HEADERS += \
     mainwindow.h \
     mesh.h \
     render.h \
+    renderwidget.h \
     surface.h
 
 FORMS += \

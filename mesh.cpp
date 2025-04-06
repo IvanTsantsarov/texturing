@@ -101,8 +101,16 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
         }
 
         switch( mode ) {
-            case RenderMode::Dots:
-                break;
+            case RenderMode::Vertices:
+            {
+                Surface::Pixel p(255, 255, 255);
+                int radius = 3;
+                s->drawCirle(p1.x(), p1.y(), radius, p);
+                s->drawCirle(p2.x(), p2.y(), radius, p);
+                s->drawCirle(p3.x(), p3.y(), radius, p);
+            }
+            break;
+
 
             case RenderMode::Wired:
             {
@@ -115,7 +123,7 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
             case RenderMode::Flat:
             case RenderMode::Smooth:
             case RenderMode::Textured:
-            // case RenderMode::TexturedSmooth:
+            case RenderMode::TexturedSmooth:
 
                 // if polygon is out of the screen
                 if( !poly.isValid() ) {
@@ -128,14 +136,17 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
                         int r, g, b;
 
                         switch(mode) {
-                            case RenderMode::Flat: r = g = b = 150 * cosAlpha; break;
+                            case RenderMode::Flat:
+                                r = g = b = 150 * cosAlpha;
+                                break;
                             case RenderMode::Smooth:
                             case RenderMode::Textured:
+                            case RenderMode::TexturedSmooth:
                             {
                                 float l1_z, l2_z, l3_z;
                                 float z = f.calcPerPixel(x, y, mVt[f.a], mVt[f.b], mVt[f.c], l1_z, l2_z, l3_z);
 
-                                float shade = Calc::normalize(z, minz, maxz);
+                                float shade = Calc::clamp( Calc::normalize(z, minz, maxz) );
 
                                 if( mode == RenderMode::Smooth ) {
                                     r = g = b = shade * 200;
@@ -147,9 +158,16 @@ void Mesh::render(Surface* s, QMatrix4x4 mvp, const QMatrix4x4& mview, const QMa
                                     tx = Calc::clamp( tx, 0, mTexD.width()-1);
                                     ty = Calc::clamp( ty, 0, mTexD.height()-1);
                                     QRgb rgb = mTexD.pixel(tx, ty);
-                                    r = qRed(rgb) * shade;
-                                    g = qGreen(rgb) * shade;
-                                    b = qBlue(rgb) * shade;
+                                    r = qRed(rgb);
+                                    g = qGreen(rgb);
+                                    b = qBlue(rgb);
+
+
+                                    if( mode == RenderMode::TexturedSmooth) {
+                                        r *= shade;
+                                        g *= shade;
+                                        b *= shade;
+                                    }
                                 }
                             }
                         }

@@ -13,7 +13,7 @@ public:
         return (val - vmin) / (vmax - vmin);
     }
 
-    inline static float clamp(float v, float minv, float maxv) {
+    inline static float clamp(float v, float minv = 0.0f, float maxv = 1.0f) {
         if( v < minv ){
             v =  minv;
         }
@@ -22,10 +22,6 @@ public:
             v = maxv;
         }
         return v;
-    }
-
-    inline static float clamp01(float v) {
-        return Calc::clamp(v, 0.0f, 1.0f );
     }
 
     inline float triangleAreaBy2( const QVector3D& v1, const QVector3D& v2, const QVector3D& v3) {

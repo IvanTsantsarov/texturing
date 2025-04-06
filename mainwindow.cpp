@@ -7,8 +7,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#define RES_X 2048
-#define RES_Y 2048
+#define RES_X 1024
+#define RES_Y 1024
 
 MainWindow::MainWindow(QWidget *parent):
     QMainWindow(parent),
@@ -17,6 +17,7 @@ MainWindow::MainWindow(QWidget *parent):
     ui->setupUi(this);
 
     mRender = new Render(RES_X, RES_Y);
+    ui->renderWidget->setRender(mRender);
 
     //QTimer *timer = new QTimer(this);
     //connect(timer, &QTimer::timeout, this, &MainWindow::updateClock);
@@ -25,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent):
 
 void MainWindow::updateClock()
 {
-    update();
+    ui->renderWidget->update();
 }
 
 
@@ -33,18 +34,6 @@ MainWindow::~MainWindow()
 {
     delete mRender;
     delete ui;
-}
-
-void MainWindow::paintEvent(QPaintEvent *)
-{
-
-    QPainter p;
-    p.begin(this);
-
-    QImage* renderImage = mRender->update();
-    p.drawImage(rect(), *renderImage);
-    p.end();
-
 }
 
 void MainWindow::keyPressEvent(QKeyEvent *event)
@@ -61,4 +50,54 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     mIsExit = true;
 }
+
+
+void MainWindow::on_radioVertices_toggled(bool checked)
+{
+    if( checked ) {
+        mRender->setRenderMode(Mesh::RenderMode::Vertices);
+    }
+}
+
+
+void MainWindow::on_radioWired_toggled(bool checked)
+{
+    if( checked ) {
+        mRender->setRenderMode(Mesh::RenderMode::Wired);
+    }
+}
+
+
+void MainWindow::on_radioFlat_toggled(bool checked)
+{
+    if( checked ) {
+        mRender->setRenderMode(Mesh::RenderMode::Flat);
+    }
+}
+
+
+void MainWindow::on_radioSmooth_toggled(bool checked)
+{
+    if( checked ) {
+        mRender->setRenderMode(Mesh::RenderMode::Smooth);
+    }
+}
+
+void MainWindow::on_radioTextured_toggled(bool checked)
+{
+    if( checked ) {
+        mRender->setRenderMode(Mesh::RenderMode::Textured);
+    }
+
+}
+
+
+void MainWindow::on_radioTexSmooth_toggled(bool checked)
+{
+    if( checked ) {
+        mRender->setRenderMode(Mesh::RenderMode::TexturedSmooth);
+    }
+}
+
+
 

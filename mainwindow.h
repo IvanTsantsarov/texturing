@@ -27,7 +27,7 @@ public:
     bool isExit(){ return mIsExit; }
 
 private:
-    void paintEvent(QPaintEvent*);
+
     void keyPressEvent(QKeyEvent *event);
     void closeEvent(QCloseEvent *event);
 
@@ -38,5 +38,11 @@ private:
 
 private slots:
     // void updateClock();
+    void on_radioVertices_toggled(bool checked);
+    void on_radioWired_toggled(bool checked);
+    void on_radioFlat_toggled(bool checked);
+    void on_radioSmooth_toggled(bool checked);
+    void on_radioTextured_toggled(bool checked);
+    void on_radioTexSmooth_toggled(bool checked);
 };
 #endif // MAINWINDOW_H

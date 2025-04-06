@@ -15,7 +15,7 @@ class Mesh
 public:
 
     typedef enum RenderMode_enum {
-        Dots = 0,
+        Vertices = 0,
         Wired = 1,
         Flat = 2,
         Smooth = 3,

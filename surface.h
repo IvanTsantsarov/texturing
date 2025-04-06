@@ -5,20 +5,6 @@
 
 class Surface
 {
-    quint32 mResX, mResY, mSize;
-
-    quint32* mBuffer;
-    quint32* mBufferLine;
-    quint32 mMaxLineLen;
-    int plotLineH(int x0, int y0, int x1, int y1, quint32* dst);
-    int plotLineV(int x0, int y0, int x1, int y1, quint32* dst);
-    int plotLine(int x0, int y0, int x1, int y1, quint32 *dst);
-
-    quint32* mContourLeft;
-    quint32* mContourRight;
-    void plotContourH(int x0, int y0, int x1, int y1, quint32 *dst );
-    void plotContourV(int x0, int y0, int x1, int y1, quint32 *dst );
-    void plotContour(int x0, int y0, int x1, int y1, quint32 *dst );
 public:
     typedef struct Pixel_struct {
         quint8 mR, mG, mB, mA;
@@ -34,12 +20,32 @@ public:
         }
     } Pixel;
 
+private:
+    quint32 mResX, mResY, mSize;
+
+    quint32* mBuffer;
+    quint32* mBufferLine;
+    quint32 mMaxLineLen;
+    int plotLineH(int x0, int y0, int x1, int y1, quint32* dst);
+    int plotLineV(int x0, int y0, int x1, int y1, quint32* dst);
+    int plotLine(int x0, int y0, int x1, int y1, quint32 *dst);
+
+    quint32* mContourLeft;
+    quint32* mContourRight;
+    void plotContourH(int x0, int y0, int x1, int y1, quint32 *dst );
+    void plotContourV(int x0, int y0, int x1, int y1, quint32 *dst );
+    void plotContour(int x0, int y0, int x1, int y1, quint32 *dst );
+
+    void plotCircleElement( int xc, int yc, int x, int y, Pixel col);
+public:
+
 
     typedef struct Polygon_struct {
         quint32 ystart = 0, yend = 0;
         quint32 *leftContour = NULL, *rightContour = NULL;
         inline bool isValid(){ return leftContour != NULL; }
     }Polygon;
+
 
 
 public:
@@ -90,8 +96,10 @@ public:
         mBuffer[y * mResX + x] = pixel;
     }
 
-    void drawLine( int x0, int y0, int x1, int y1, Pixel p = Pixel(0, 0, 0, 255) );
+    void drawLine( int x0, int y0, int x1, int y1, Pixel col = Pixel(255, 255, 255, 255) );
+    void drawCirle(int x0, int y0, int radius, Pixel col = Pixel(0, 0, 0, 255));
     Polygon rasterPolygon( int x0, int y0, int x1, int y1, int x2, int x3 );
+
 };
 
 #endif // SURFACE_H

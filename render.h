@@ -12,7 +12,7 @@ class Render : public Surface
 private:
     Surface::Pixel mClearColor;
 
-    Mesh::RenderMode mRenderMode = Mesh::RenderMode::Textured;
+    Mesh::RenderMode mRenderMode = Mesh::RenderMode::Vertices;
     Mesh* mMesh = NULL;
     QImage* mBufferImage = NULL;
 
@@ -33,6 +33,7 @@ public:
     bool paused(){ return mIsPaused; }
     void setPaused(bool is){ mIsPaused = is; }
     void togglePaused(){ mIsPaused = !mIsPaused; }
+    void setRenderMode(Mesh::RenderMode mode) { mRenderMode = mode; }
 
     QImage* update();
 };

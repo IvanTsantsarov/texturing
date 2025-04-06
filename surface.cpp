@@ -106,7 +106,7 @@ int Surface::plotLine(int x0, int y0, int x1, int y1, quint32 *dst)
     return pdx > pdy ? plotLineH( x0, y0, x1, y1, dst) : plotLineV( x0, y0, x1, y1, dst);
 }
 
-void Surface::drawLine(int x0, int y0, int x1, int y1, Pixel p)
+void Surface::drawLine(int x0, int y0, int x1, int y1, Pixel col)
 {
     int len = plotLine(x0, y0, x1, y1, mBufferLine );
     quint32* ptr = mBufferLine;
@@ -114,7 +114,40 @@ void Surface::drawLine(int x0, int y0, int x1, int y1, Pixel p)
     for( int i = 0; i < len; i ++) {
         quint32 x = * ptr ++;
         quint32 y = * ptr ++;
-        setPixel(x, y, (quint32) p);
+        setPixel(x, y, (quint32) col);
+    }
+}
+
+void Surface::plotCircleElement(int xc, int yc, int x, int y, Pixel col)
+{
+    setPixelFast(x+xc,y+yc, col);
+    setPixelFast(x+xc,-y+yc, col);
+    setPixelFast(-x+xc,-y+yc, col);
+    setPixelFast(-x+xc,y+yc, col);
+    setPixelFast(y+xc,x+yc, col);
+    setPixelFast(y+xc,-x+yc, col);
+    setPixelFast(-y+xc,-x+yc, col);
+    setPixelFast(-y+xc,x+yc, col);
+}
+
+void Surface::drawCirle(int xc, int yc, int radius, Pixel p)
+{
+    int x = 0, y = radius, d = 3 - (2*radius);
+    plotCircleElement( xc, yc, x, y, p );
+
+    while( x <= y)
+    {
+        if( d <= 0 )
+        {
+            d = d + (4*x) + 6;
+        }
+        else
+        {
+            d = d + (4*x) - (4*y) + 10;
+            y = y - 1;
+        }
+        x ++;
+        plotCircleElement( xc, yc, x, y, p);
     }
 }
 ////////////////////////////////////////////////////////////////////////
