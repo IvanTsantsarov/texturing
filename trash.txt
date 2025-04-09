@@ -2,3 +2,29 @@
 for( quint32 y = 0; y < mResY; y ++) {
     mContourLeft[y] = mContourRight[y] = -1;
 }
+Mesh *Mesh::genSphere()
+{
+    float radius = 0.5f;
+    float segmentPortion = 0.2f;
+    float perimeter = 2.0 * radius * M_PI;
+    float segmentLen = perimeter * segmentPortion;
+    float angleStepV = 180.0f * segmentPortion;
+
+    std::list<float> vertices;
+
+    for( float angleV = 0.0f; angleV < 180.0f; angleV += angleStepV ) {
+
+        float z = radius * sin( qDegreesToRadians(angleV) );
+        float radiusH = fabs(z);
+        float parimeterH = 2.0 * radiusH * M_PI;
+        float angleStepH = 360.0f * segmentLen / parimeterH;
+        for( float angleH = 0.0f; angleH < 360.0f; angleH += angleStepH ) {
+            float x = radius * sin( qDegreesToRadians(angleH) );
+            float y = radius * cos( qDegreesToRadians(angleH) );
+            vertices.push_back(x);
+            vertices.push_back(y);
+            vertices.push_back(z);
+        }
+    }
+
+}

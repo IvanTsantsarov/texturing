@@ -23,7 +23,8 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
-    void updateClock();
+    void updateRender();
+    void setFPS(QString fps);
     bool isExit(){ return mIsExit; }
 
 private:

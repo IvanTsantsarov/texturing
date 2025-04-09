@@ -137,28 +137,55 @@
                   </layout>
                  </item>
                  <item>
-                  <widget class="QCheckBox" name="checkBackfaceCull">
-                   <property name="text">
-                    <string>Backface Cull</string>
+                  <spacer name="verticalSpacer">
+                   <property name="orientation">
+                    <enum>Qt::Orientation::Vertical</enum>
                    </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkZ">
-                   <property name="text">
-                    <string>Z buffer</string>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>20</width>
+                     <height>40</height>
+                    </size>
                    </property>
-                  </widget>
+                  </spacer>
                  </item>
                 </layout>
                </widget>
               </item>
               <item>
-               <widget class="QLabel" name="labelFPS">
+               <widget class="QCheckBox" name="checkBackfaceCull">
                 <property name="text">
-                 <string/>
+                 <string>Backface Cull</string>
                 </property>
                </widget>
+              </item>
+              <item>
+               <widget class="QCheckBox" name="checkZ">
+                <property name="text">
+                 <string>Z buffer</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_4">
+                <item>
+                 <widget class="QLabel" name="labelFPS">
+                  <property name="text">
+                   <string/>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="label">
+                  <property name="text">
+                   <string>FPS</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
               </item>
              </layout>
             </item>
@@ -178,7 +205,7 @@
      <x>0</x>
      <y>0</y>
      <width>800</width>
-     <height>24</height>
+     <height>20</height>
     </rect>
    </property>
   </widget>

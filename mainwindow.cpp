@@ -26,9 +26,14 @@ MainWindow::MainWindow(QWidget *parent):
     //timer->start(10);
 }
 
-void MainWindow::updateClock()
+void MainWindow::updateRender()
 {
     ui->renderWidget->update();
+}
+
+void MainWindow::setFPS(QString fps)
+{
+    ui->labelFPS->setText(fps);
 }
 
 
