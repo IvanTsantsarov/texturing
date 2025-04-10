@@ -32,6 +32,11 @@ Render::~Render()
     delete [] mBufferZ;
 }
 
+void Render::reset()
+{
+    mAngleX = mAngleY = mAngleZ = 0.0f;
+}
+
 void Render::meshCube()
 {
     deleteMesh();

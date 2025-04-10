@@ -138,3 +138,15 @@ void MainWindow::on_checkBackfaceCull_toggled(bool checked)
     mRender->enableBackfaceCull(checked);
 }
 
+
+void MainWindow::on_checkPause_toggled(bool checked)
+{
+    mRender->setPaused(checked);
+}
+
+
+void MainWindow::on_btnReset_clicked()
+{
+    mRender->reset();
+}
+

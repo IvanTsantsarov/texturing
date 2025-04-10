@@ -50,5 +50,7 @@ private slots:
     void on_radioMeshToroid_toggled(bool checked);
     void on_checkZ_toggled(bool checked);
     void on_checkBackfaceCull_toggled(bool checked);
+    void on_checkPause_toggled(bool checked);
+    void on_btnReset_clicked();
 };
 #endif // MAINWINDOW_H

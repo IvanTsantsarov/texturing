@@ -10,6 +10,7 @@ class QImage;
 class Render : public Surface
 {
 private:
+    bool mIsPaused = true;
     bool mIsCheckZ = false;
     bool mIsBackfaceCull = false;
 
@@ -24,8 +25,6 @@ private:
     float mAngleY = 0.0, mStepY = 0.0;
     float mAngleZ = 0.0, mStepZ = 0.0;
     int mCounter = 0;
-
-    bool mIsPaused = false;
 
     static float rnd(float minv = 0.0f, float maxv = 1.0f);
 
@@ -48,6 +47,7 @@ public:
     void setPaused(bool is){ mIsPaused = is; }
     void togglePaused(){ mIsPaused = !mIsPaused; }
     void setRenderMode(Mesh::RenderMode mode) { mRenderMode = mode; }
+    void reset();
 
     void meshCube();
     void meshSphere();

@@ -189,6 +189,20 @@
               </item>
              </layout>
             </item>
+            <item>
+             <widget class="QCheckBox" name="checkPause">
+              <property name="text">
+               <string>Pause</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="btnReset">
+              <property name="text">
+               <string>Reset</string>
+              </property>
+             </widget>
+            </item>
            </layout>
           </widget>
          </item>
