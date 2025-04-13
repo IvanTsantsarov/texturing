@@ -58,42 +58,42 @@ Mesh *Mesh::genSphere()
     };
 
     for( int iv = 0; iv < resolution; iv ++ ) {
-        float angleV = iv * angleStep;
-        float z = radius * cos( angleV );
-        float radiusH = radius * sin( angleV );
+        float angleBeta = iv * angleStep;
+        float z = radius * cos( angleBeta );
+        float radiusH = radius * sin( angleBeta );
         for( int ih = 0; ih < resolution; ih ++ ) {
-            float angleH = ih * angleStep;
-            float x = radiusH * sin( angleH );
-            float y = radiusH * cos( angleH );
+            float angleAlpha = ih * angleStep;
+            float x = radiusH * sin( angleAlpha );
+            float y = radiusH * cos( angleAlpha );
             vertices.push_back(x);
             vertices.push_back(y);
             vertices.push_back(z);
 
             if( iv > 0 && ih > 0 ) {
                 indices.push_back(getIndex(ih-1, iv-1));
-                texc.push_back((angleH-angleStep) * normRad);
-                texc.push_back((angleV-angleStep) * normRad);
+                texc.push_back((angleAlpha-angleStep) * normRad);
+                texc.push_back((angleBeta-angleStep) * normRad);
 
                 indices.push_back(getIndex(ih-1, iv));
-                texc.push_back((angleH-angleStep) * normRad);
-                texc.push_back((angleV) * normRad);
+                texc.push_back((angleAlpha-angleStep) * normRad);
+                texc.push_back((angleBeta) * normRad);
 
                 indices.push_back(getIndex(ih, iv));
-                texc.push_back((angleH) * normRad);
-                texc.push_back((angleV) * normRad);
+                texc.push_back((angleAlpha) * normRad);
+                texc.push_back((angleBeta) * normRad);
 
 
                 indices.push_back(getIndex(ih-1, iv-1));
-                texc.push_back((angleH-angleStep) * normRad);
-                texc.push_back((angleV-angleStep) * normRad);
+                texc.push_back((angleAlpha-angleStep) * normRad);
+                texc.push_back((angleBeta-angleStep) * normRad);
 
                 indices.push_back(getIndex(ih, iv));
-                texc.push_back((angleH) * normRad);
-                texc.push_back((angleV) * normRad);
+                texc.push_back((angleAlpha) * normRad);
+                texc.push_back((angleBeta) * normRad);
 
                 indices.push_back(getIndex(ih, iv-1));
-                texc.push_back((angleH) * normRad);
-                texc.push_back((angleV-angleStep) * normRad);
+                texc.push_back((angleAlpha) * normRad);
+                texc.push_back((angleBeta-angleStep) * normRad);
             }
         }
     }
@@ -121,46 +121,49 @@ Mesh *Mesh::genToroid()
     };
 
     for( int iv = 0; iv < resolution; iv ++ ) {
-        float angleV = iv * angleStep;
-        float cx = radius * sin( angleV );
-        float cy = radius * cos( angleV );
+        float angleAlpha = iv * angleStep;
+        QMatrix4x4 rotMat;
+        rotMat.setToIdentity();
+        rotMat.rotate(qRadiansToDegrees(angleAlpha), QVector3D(0.0, 1.0, 0.0));
 
         for( int ih = 0; ih < resolution; ih ++ ) {
-            float angleH = ih * angleStep;
+            float angleBeta = ih * angleStep;
 
-            float x = cx + radiusIn * sin( angleH );
-            float y = cy + radiusIn * cos( angleH );
-            float z = radiusIn * cos( angleH );
+            float cx = radius + radiusIn * sin( angleBeta );
+            float cy = radiusIn * cos( angleBeta );
+            float cz = 0;
+            QVector3D v( cx, cy, cz);
+            QVector3D vr = rotMat.map(v);
 
-            vertices.push_back(x);
-            vertices.push_back(y);
-            vertices.push_back(z);
+            vertices.push_back(vr.x());
+            vertices.push_back(vr.y());
+            vertices.push_back(vr.z());
 
             if( iv > 0 && ih > 0 ) {
                 indices.push_back(getIndex(ih-1, iv-1));
-                texc.push_back((angleH-angleStep) * normRad);
-                texc.push_back((angleV-angleStep) * normRad);
+                texc.push_back((angleAlpha-angleStep) * normRad);
+                texc.push_back((angleBeta-angleStep) * normRad);
 
                 indices.push_back(getIndex(ih-1, iv));
-                texc.push_back((angleH-angleStep) * normRad);
-                texc.push_back((angleV) * normRad);
+                texc.push_back((angleAlpha-angleStep) * normRad);
+                texc.push_back((angleBeta) * normRad);
 
                 indices.push_back(getIndex(ih, iv));
-                texc.push_back((angleH) * normRad);
-                texc.push_back((angleV) * normRad);
+                texc.push_back((angleAlpha) * normRad);
+                texc.push_back((angleBeta) * normRad);
 
 
                 indices.push_back(getIndex(ih-1, iv-1));
-                texc.push_back((angleH-angleStep) * normRad);
-                texc.push_back((angleV-angleStep) * normRad);
+                texc.push_back((angleAlpha-angleStep) * normRad);
+                texc.push_back((angleBeta-angleStep) * normRad);
 
                 indices.push_back(getIndex(ih, iv));
-                texc.push_back((angleH) * normRad);
-                texc.push_back((angleV) * normRad);
+                texc.push_back((angleAlpha) * normRad);
+                texc.push_back((angleBeta) * normRad);
 
                 indices.push_back(getIndex(ih, iv-1));
-                texc.push_back((angleH) * normRad);
-                texc.push_back((angleV-angleStep) * normRad);
+                texc.push_back((angleAlpha) * normRad);
+                texc.push_back((angleBeta-angleStep) * normRad);
             }
         }
     }

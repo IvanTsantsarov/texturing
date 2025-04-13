@@ -13,6 +13,7 @@ private:
     bool mIsPaused = true;
     bool mIsCheckZ = false;
     bool mIsBackfaceCull = false;
+    bool mIsVisuals = true;
 
     Surface::Pixel mClearColor;
 
@@ -21,9 +22,13 @@ private:
     QImage* mBufferImage = NULL;
     float* mBufferZ = NULL;
 
+    QMatrix4x4 mMvpMat, mModelMat, mModelViewMat, mMvpMatInv, mViewMat, mProjMat;
+    QVector3D mEye;
+
     float mAngleX = 0.0, mStepX = 0.0;
     float mAngleY = 0.0, mStepY = 0.0;
     float mAngleZ = 0.0, mStepZ = 0.0;
+    QMatrix4x4 mUserRot;
     int mCounter = 0;
 
     static float rnd(float minv = 0.0f, float maxv = 1.0f);
@@ -48,6 +53,9 @@ public:
     void togglePaused(){ mIsPaused = !mIsPaused; }
     void setRenderMode(Mesh::RenderMode mode) { mRenderMode = mode; }
     void reset();
+    void rotate(QPoint mouseStart, QPoint mouseEnd);
+    void rotateClear();
+    void zoom(float val);
 
     void meshCube();
     void meshSphere();
@@ -71,6 +79,10 @@ public:
 
     void enableBackfaceCull(bool is){ mIsBackfaceCull = is; }
     inline bool isBackfaceCull(){ return mIsBackfaceCull; }
+
+    void enableVisuals(bool is) { mIsVisuals = is; }
+
+    void line3d( const QVector3D& p1, const QVector3D& p2,  Pixel col = Pixel(255, 255, 255, 255) );
 };
 
 

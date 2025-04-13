@@ -15,8 +15,17 @@ public:
             mB = (col & 0x0000FF00) >> 8;
             mA = (col & 0x000000FF);
         }
+
+        inline
         operator quint32(){
             return (quint32)mR | ((quint32)mG << 8) | ((quint32)mB << 16) | ((quint32)mA << 24);
+        }
+
+        inline
+        const Pixel_struct average( const Pixel_struct& p ){
+            return Pixel( ((quint32)mR + (quint32)p.mR) >> 1,
+                            ((quint32)mG + (quint32)p.mG) >> 1,
+                            ((quint32)mB + (quint32)p.mB) >> 1);
         }
     } Pixel;
 
@@ -83,21 +92,31 @@ public:
         return &mBuffer[y * mResX + x];
     }
 
+    inline quint32 getPixel(int x, int y) {
+        if(x < 0 || x >= (int)mResX) {
+            return 0;
+        }
+
+        if(y < 0 || y >= (int)mResY) {
+            return 0;
+        };
+
+        return mBuffer[y * mResX + x];
+    }
+
     inline void setPixelFast(int x, int y, quint32 pixel) {
 #ifdef QT_DEBUG
-        Q_ASSERT(x >= 0 && x <= (int)mResX);
-        Q_ASSERT(y >= 0 && y <= (int)mResY);
+        // Q_ASSERT(x >= 0 && x <= (int)mResX);
+        // Q_ASSERT(y >= 0 && y <= (int)mResY);
 
-//        if( x < 0 || x > (int)mResX  ) return;
-//        if( y < 0 || y > (int)mResY  ) return;
-
+        if( (quint32)x > mResX || (quint32)y > mResY   ) return;
 #else
 
 #endif
         mBuffer[y * mResX + x] = pixel;
     }
 
-    void drawLine( int x0, int y0, int x1, int y1, Pixel col = Pixel(255, 255, 255, 255) );
+    void drawLine(int x0, int y0, int x1, int y1, Pixel col = Pixel(255, 255, 255, 255) , bool isAntialiazed = false);
     void drawCirle(int x0, int y0, int radius, Pixel col = Pixel(0, 0, 0, 255));
     Polygon rasterPolygon( int x0, int y0, int x1, int y1, int x2, int x3 );
 

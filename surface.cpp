@@ -106,15 +106,38 @@ int Surface::plotLine(int x0, int y0, int x1, int y1, quint32 *dst)
     return pdx > pdy ? plotLineH( x0, y0, x1, y1, dst) : plotLineV( x0, y0, x1, y1, dst);
 }
 
-void Surface::drawLine(int x0, int y0, int x1, int y1, Pixel col)
+void Surface::drawLine(int x0, int y0, int x1, int y1, Pixel col, bool isAntialiazed )
 {
     int len = plotLine(x0, y0, x1, y1, mBufferLine );
     quint32* ptr = mBufferLine;
+
+    quint32 xprev = 0, yprev = 0;
+
+    auto aa = [&](quint32 x, quint32 y) {
+        if( x > mResX || y > mResY )
+            return;
+        if( x == xprev || y == yprev )
+            return;
+
+        Pixel oldCol = getPixel(x, y);
+        Pixel newCol = col.average(getPixel(x, y));
+        setPixel( x, y, newCol );
+    };
 
     for( int i = 0; i < len; i ++) {
         quint32 x = * ptr ++;
         quint32 y = * ptr ++;
         setPixel(x, y, (quint32) col);
+
+        if( !isAntialiazed )
+            continue;
+
+        aa(x-1, y-1);
+        aa(x-1, y);
+        aa(x, y+1);
+        aa(x+1, y+1);
+        aa(x+1, y);
+        aa(x+1, y-1);
     }
 }
 

@@ -22,6 +22,8 @@ Render::Render(quint32 resx, quint32 resy, Pixel clearColor ) :
 
     mBufferZ = new float[pixelsCount()];
 
+    rotateClear();
+
     mMesh = Mesh::genCube();
 }
 
@@ -35,6 +37,37 @@ Render::~Render()
 void Render::reset()
 {
     mAngleX = mAngleY = mAngleZ = 0.0f;
+    rotateClear();
+}
+
+void Render::rotate(QPoint mouseStart, QPoint mouseEnd)
+{
+
+    QVector3D delta = QVector3D(mouseEnd - mouseStart);
+    QVector3D axis = QVector3D(-delta.y(), delta.x(), 0.0f).normalized();
+    axis = mModelMat.map(axis);
+    float angle = delta.length() * 0.01;
+    mUserRot.rotate(angle, axis);
+//    mEye = mUserRot.map(mEye);
+
+/*
+    QVector3D delta = QVector3D(mouseEnd - mouseStart);
+    QVector3D eye;
+    QVector3D center(mouseEnd.x(), mouseEnd.y(), 0.0f);
+    QVector3D up(0.0f, 1.0f, 0.0);
+    mUserRot.lookAt(eye, center, up);
+*/
+}
+
+void Render::rotateClear()
+{
+    mUserRot.setToIdentity();
+    mEye = QVector3D(0, 0, -5);
+}
+
+void Render::zoom(float val)
+{
+    mEye.setZ( mEye.z() + val );
 }
 
 void Render::meshCube()
@@ -59,37 +92,41 @@ QImage* Render::update()
 {
     clear();
 
-    QMatrix4x4 model;
-
     QVector3D vx(1.0, 0.0, 0.0);
     QVector3D vy(1.0, 1.0, 0.0);
     QVector3D vz(0.0, 0.0, 1.0);
 
-    model.setToIdentity();
-    // model.translate( 0, 0, 1);
-    model.rotate(mAngleX, vx);
-    model.rotate(mAngleY, vy);
-    model.rotate(mAngleZ, vz);
+    mModelMat.setToIdentity();
+    // mModelMat.translate( 0, 0, 1);
+    mModelMat.rotate(mAngleX, vx);
+    mModelMat.rotate(mAngleY, vy);
+    mModelMat.rotate(mAngleZ, vz);
+    mModelMat *= mUserRot;
 
     QRect imageRect(0, 0, resX(), resY() );
 
-    QMatrix4x4 view;
-    QVector3D target(0, 0, 5);
-    QVector3D pos(0, 0, 0);
+    QMatrix4x4 mViewMat;
+    QVector3D target(0, 0, 0);
+
     QVector3D up(0, 1, 0);
 
-    view.lookAt( target, pos, up );
+    mViewMat.lookAt( mEye, target, up );
 
-    QMatrix4x4 proj;
-    proj.setToIdentity();
-    proj.viewport(imageRect);
-    proj.perspective(45, static_cast<float>(imageRect.width())/static_cast<float>(imageRect.height()), 0.1, 100);
+    mProjMat.setToIdentity();
+    mProjMat.viewport(imageRect);
+    mProjMat.perspective(45, static_cast<float>(imageRect.width())/static_cast<float>(imageRect.height()), 0.1, 100);
 
-    QMatrix4x4 mview = view * model;
-    QMatrix4x4 mvp = proj * mview;
-    QMatrix4x4 mvp_inv = mvp.inverted();
+    mModelViewMat = mViewMat * mModelMat;
+    mMvpMat = mProjMat * mModelViewMat;
+    mMvpMatInv = mMvpMat.inverted();
 
-    mMesh->render(this, mvp, mview, mvp_inv, target-pos, mRenderMode);
+    mMesh->render(this, mMvpMat, mModelViewMat, mMvpMatInv, target - mEye, mRenderMode);
+
+    if( mIsVisuals ) {
+        line3d( QVector3D(), QVector3D(1.0f, 0.0f, 0.0f), Pixel(255, 0, 0));
+        line3d( QVector3D(), QVector3D(0.0f, 1.0f, 0.0f), Pixel(0, 255, 0));
+        line3d( QVector3D(), QVector3D(0.0f, 0.0f, 1.0f), Pixel(0, 0, 255));
+    }
 
     void* dst = mBufferImage->bits();
     void* src = buffer();
@@ -110,6 +147,13 @@ QImage* Render::update()
     }
 
     return mBufferImage;
+}
+
+void Render::line3d(const QVector3D& p1, const QVector3D& p2, Pixel col)
+{
+    QVector3D proj1 = mMvpMat.map(p1);
+    QVector3D proj2 = mMvpMat.map(p2);
+    Surface::drawLine(proj1.x(), proj1.y(), proj2.x(), proj2.y(), col, true);
 }
 
 

@@ -27,10 +27,17 @@ public:
     void setFPS(QString fps);
     bool isExit(){ return mIsExit; }
 
+    QPoint mMouseStart, mMouseEnd;
+
 private:
 
     void keyPressEvent(QKeyEvent *event);
-    void closeEvent(QCloseEvent *event);
+    void mousePressEvent(QMouseEvent* event);
+    void mouseReleaseEvent(QMouseEvent* event);
+    void mouseMoveEvent(QMouseEvent* event);
+    void wheelEvent(QWheelEvent* event);
+
+    void closeEvent(QCloseEvent *   );
 
     Render* mRender = NULL;
 
@@ -52,5 +59,6 @@ private slots:
     void on_checkBackfaceCull_toggled(bool checked);
     void on_checkPause_toggled(bool checked);
     void on_btnReset_clicked();
+    void on_checkVisuals_toggled(bool checked);
 };
 #endif // MAINWINDOW_H

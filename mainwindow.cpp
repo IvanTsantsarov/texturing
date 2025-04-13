@@ -7,8 +7,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#define RES_X 1024
-#define RES_Y 1024
+#define RES_X 512
+#define RES_Y 512
 
 MainWindow::MainWindow(QWidget *parent):
     QMainWindow(parent),
@@ -18,6 +18,10 @@ MainWindow::MainWindow(QWidget *parent):
 
     mRender = new Render(RES_X, RES_Y);
     ui->renderWidget->setRender(mRender);
+
+    ui->renderWidget->setMinimumSize(RES_X, RES_Y);
+    ui->renderWidget->setMaximumSize(RES_X, RES_Y);
+
 
     ui->radioMeshCube->setChecked(true);
 
@@ -53,7 +57,34 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
     }
 }
 
-void MainWindow::closeEvent(QCloseEvent *event)
+void MainWindow::mousePressEvent(QMouseEvent *event)
+{
+    if( Qt::LeftButton == event->button() ) {
+        mMouseStart = event->pos();
+    }
+}
+
+void MainWindow::mouseReleaseEvent(QMouseEvent *event)
+{
+    if( Qt::LeftButton == event->button() ) {
+        // mRender->rotateClear();
+    }
+}
+
+void MainWindow::mouseMoveEvent(QMouseEvent *event)
+{
+    if( !event->isBeginEvent() && !event->isEndEvent() ) {
+        mMouseEnd = event->pos();
+        mRender->rotate(mMouseStart, mMouseEnd);
+    }
+}
+
+void MainWindow::wheelEvent(QWheelEvent *event)
+{
+    mRender->zoom(event->angleDelta().y() * 0.005f );
+}
+
+void MainWindow::closeEvent(QCloseEvent *)
 {
     mIsExit = true;
 }
@@ -148,5 +179,11 @@ void MainWindow::on_checkPause_toggled(bool checked)
 void MainWindow::on_btnReset_clicked()
 {
     mRender->reset();
+}
+
+
+void MainWindow::on_checkVisuals_toggled(bool checked)
+{
+    mRender->enableVisuals(checked);
 }
 
