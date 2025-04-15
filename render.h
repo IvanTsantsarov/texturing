@@ -12,7 +12,7 @@ class Render : public Surface
 private:
     bool mIsPaused = true;
     bool mIsCheckZ = false;
-    bool mIsBackfaceCull = false;
+    bool mIsBackfaceCull = true;
     bool mIsVisuals = true;
 
     Surface::Pixel mClearColor;

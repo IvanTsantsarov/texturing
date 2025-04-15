@@ -22,8 +22,11 @@ MainWindow::MainWindow(QWidget *parent):
     ui->renderWidget->setMinimumSize(RES_X, RES_Y);
     ui->renderWidget->setMaximumSize(RES_X, RES_Y);
 
-
     ui->radioMeshCube->setChecked(true);
+    ui->radioFlat->setChecked(true);
+    ui->checkBackfaceCull->setChecked(true);
+    ui->checkVisuals->setChecked(true);
+    ui->checkPause->setChecked(true);
 
     //QTimer *timer = new QTimer(this);
     //connect(timer, &QTimer::timeout, this, &MainWindow::updateClock);

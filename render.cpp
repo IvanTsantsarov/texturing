@@ -62,7 +62,7 @@ void Render::rotate(QPoint mouseStart, QPoint mouseEnd)
 void Render::rotateClear()
 {
     mUserRot.setToIdentity();
-    mEye = QVector3D(0, 0, -5);
+    mEye = QVector3D(0, 0, -3);
 }
 
 void Render::zoom(float val)
